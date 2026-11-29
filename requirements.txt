@@ -1,8 +1,16 @@
-pandas
+# Recomendado: Python 3.11.x. TensorFlow 2.20.0 fue el entorno documentado
+# en el experimento complementario de sensibilidad (Python 3.11.9).
+# Las versiones originales de las restantes librerías no fueron registradas
+# íntegramente. Esta lista permite instalar dependencias, pero no equivale a
+# un lockfile reproducible bit a bit.
+
 numpy
+pandas
 scikit-learn
-tensorflow
+tensorflow==2.20.0
 matplotlib
 openpyxl
+
+# Solo si se utiliza el notebook
 jupyter
 ipykernel

@@ -1,105 +1,92 @@
-# Herramienta IA Riesgo Laboral V7
+# SST PredictIA V7 — Herramienta de estimación de riesgo laboral agregado
 
-Herramienta de inteligencia artificial desarrollada en Python para analizar registros históricos de riesgos laborales, estimar valores esperados de accidentalidad y severidad, clasificar niveles de riesgo y generar rankings de priorización territorial y sectorial como apoyo a la gestión preventiva en Seguridad y Salud en el Trabajo (SST).
+**Proyecto de investigación:** *Desarrollo y evaluación de una herramienta basada en redes neuronales para la estimación de accidentes laborales y la priorización exploratoria del riesgo agregado*.
 
-## Versión
+**Autor:** José Miguel Racine Barón · Maestría en Ingeniería Industrial · Universidad de Córdoba (Montería, Colombia).
 
-**Herramienta V7**  
-Esta versión corresponde a la versión definitiva utilizada en la tesis de maestría.
+SST PredictIA V7 es una herramienta de investigación desarrollada en Python para analizar registros agregados de riesgos laborales, estimar conteos esperados de eventos y generar indicadores exploratorios de clasificación y priorización territorial-sectorial. **No predice accidentes individuales, no identifica causas, no sustituye la valoración del SG-SST y no demuestra efectos preventivos reales.**
 
-## Propósito
+## 1. Archivo de ejecución y estructura
 
-La herramienta permite transformar una base histórica de riesgos laborales en salidas analíticas útiles para la toma de decisiones preventivas. Su objetivo no es predecir accidentes individuales ni determinar responsabilidades legales, sino estimar el riesgo laboral agregado por segmentos definidos por variables territoriales, sectoriales, temporales y organizacionales.
-
-## Fuente de datos
-
-La herramienta trabaja con una base CSV de riesgos laborales asociada a ARL Positiva. La base debe contener, como mínimo, las siguientes columnas:
-
-- `DPTO`
-- `MPIO`
-- `ACTIVEC`
-- `RELA_DEP`
-- `RELA_INDEP`
-- `AÑO_DE_INFORME`
-- `MES_DE_INFORME`
-- `PRESUACCIDETRASUCE`
-- `MUERTES_REPOR_AT`
-- `NUEVAPENSIOINVA_R_AT`
-- `NUEVAPENSIOINVA_R_EL`
-- `INCAPERMAPARCIAR_AT`
-- `INCAPERMAPARCIAR_EL`
-
-> Nota: por criterios de confidencialidad y control académico, no se recomienda publicar la base completa en repositorios públicos. En caso de subir el proyecto a GitHub, se sugiere incluir únicamente una muestra anonimizada o instrucciones para ubicar la base localmente.
-
-## 1. Estructura del proyecto
+El **script principal de referencia** es `Herramienta_IA_Riesgo_Laboral_V7_actualizada.py`. El notebook `.ipynb` se conserva como alternativa de consulta y ejecución manual, pero su equivalencia exacta con el script oficial debe comprobarse antes de emplearlo para reproducir cifras publicadas.
 
 ```text
-CODE/
-├── README.md                              # Información general de la herramienta
+Herramienta-SST-PredictIA-V7/
+├── README.md
+├── CHANGELOG.md
+├── requirements.txt
+├── .gitignore
 ├── Herramienta_IA_Riesgo_Laboral_V7_actualizada.py
+├── Herramienta_IA_Riesgo_Laboral_V7.ipynb
 ├── archivos_proyecto/
 │   └── base_limpia_postunificacion/
-│       ├── README.md                      # Este documento (sí se sube a GitHub)
-│       └── <archivo_operativo>.csv         # Base local (no se sube por defecto)
-└── resultados_herramienta_sst_v7_dashboard/
+│       ├── README.md                       # Documentación de la base
+│       └── Estadisticas_Riegos_Laborales_Positiva-_2025-2026.csv  # LOCAL, no publicar
+├── docs/
+│   └── README_datos.md                     # Guía breve de acceso a datos
+├── scripts/
+│   └── validacion/                         # Scripts de evaluación disponibles en el repositorio
+└── resultados_herramienta_sst_v7_dashboard_FINAL/  # Generada localmente; no subir
     ├── excel/
     ├── graficas/
     ├── dashboard/
     └── logs/
 ```
 
-## Instalación
+La última carpeta se crea en la ejecución; no hace falta crearla ni subirla. El código detecta automáticamente la raíz del proyecto y la base. **No es necesario editar manualmente `FILE_PATH`** si se utiliza la estructura indicada. La existencia de carpetas y scripts complementarios puede variar según la copia local del repositorio.
 
-1. Crear o activar un entorno de Python.
-2. Instalar las dependencias:
+## 2. Datos analizados
 
-```bash
-pip install -r requirements.txt
-```
+La investigación utilizó registros agregados asociados a Positiva Compañía de Seguros S. A. correspondientes a **tres cortes discontinuos**, no a una serie mensual completa:
 
-3. Verificar que la ruta `FILE_PATH` dentro del código apunte al archivo CSV definitivo.
+| Corte | Registros utilizados |
+| --- | ---: |
+| Septiembre de 2025 | 44.310 |
+| Noviembre de 2025 | 60.684 |
+| Febrero de 2026 | 60.319 |
+| **Total** | **165.313** |
 
-## Ejecución
+La reconstrucción partió de 209.623 filas de origen; se retiraron 44.310 filas duplicadas identificadas en el corte de septiembre. Las unidades de análisis son **registros agregados por territorio, actividad económica y periodo**, no observaciones individuales de empresas ni trabajadores. Los detalles de la reconstrucción, las 14 columnas originales, el control de integridad y las limitaciones de calidad se encuentran en [la documentación de la base](archivos_proyecto/base_limpia_postunificacion/README.md).
 
-Desde Jupyter Notebook, ejecutar todas las celdas del archivo:
+**Archivo operativo esperado (solo almacenamiento local):**
+`archivos_proyecto/base_limpia_postunificacion/Estadisticas_Riegos_Laborales_Positiva-_2025-2026.csv`
 
-```text
-Herramienta_IA_Riesgo_Laboral_V7.ipynb
-```
+El programa admite determinados nombres alternativos de CSV, pero debe verificarse en la consola la ruta mostrada en **`Base de datos utilizada:`**. No subir el conjunto de datos completo al repositorio sin autorización y comprobación de condiciones de redistribución.
 
-O desde consola, si se utiliza la versión `.py`:
+## 3. Instalación y ejecución
 
-```bash
+Se documentó una ejecución complementaria de evaluación con **Python 3.11.9 y TensorFlow 2.20.0**. Las versiones exactas del resto de dependencias de la corrida original no se documentan en este repositorio, por lo que instalar `requirements.txt` no garantiza por sí solo reproducibilidad bit a bit.
+
+En PowerShell, desde la raíz del repositorio:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python Herramienta_IA_Riesgo_Laboral_V7_actualizada.py
 ```
 
-## Metodología implementada
+El script localizará el CSV, imprimirá su ruta y guardará los resultados en `resultados_herramienta_sst_v7_dashboard_FINAL/`. Es necesario disponer del CSV operativo **antes** de ejecutar el entrenamiento. La ejecución puede ser intensiva en memoria y tiempo; los resultados y modelos pueden presentar variaciones entre equipos y versiones de bibliotecas.
 
-La herramienta ejecuta el siguiente flujo:
+Para usar el notebook:
 
-1. Carga y lectura robusta del archivo CSV.
-2. Limpieza y depuración de datos.
-3. Evaluación de calidad de datos.
-4. Codificación de variables categóricas.
-5. Construcción de variables derivadas.
-6. División 80/20 para entrenamiento y prueba.
-7. Entrenamiento de modelos neuronales por variable objetivo.
-8. Evaluación de bondad del modelo.
-9. Generación de predicciones completas.
-10. Construcción del índice compuesto de riesgo.
-11. Clasificación en niveles bajo, medio, alto y crítico.
-12. Generación de rankings por riesgo total y tasa ajustada.
-13. Exportación de reportes Excel.
-14. Generación de gráficas a 300 dpi.
-15. Construcción de dashboard HTML.
-16. Registro del log de ejecución.
+```powershell
+jupyter notebook Herramienta_IA_Riesgo_Laboral_V7.ipynb
+```
 
-## Variables objetivo
+El notebook no se suministra con resultados ejecutados: sus salidas locales se han retirado para proteger rutas de usuario y evitar confundirlas con evidencia verificada. Para reportar resultados de la investigación deben consultarse las métricas y protocolos de las ejecuciones documentadas, y comprobarse la coincidencia de script, datos y parámetros.
 
-La herramienta predice las siguientes variables:
+## 4. Variables de entrada y salidas del modelo
 
-| Variable | Descripción |
-|---|---|
+**Entradas categóricas:** `DPTO`, `MPIO`, `ACTIVEC`.
+
+**Entradas numéricas:** `RELA_DEP`, `RELA_INDEP`, `AÑO_DE_INFORME`, `MES_DE_INFORME`, junto con `TRABAJADORES` y `LOG_TRABAJADORES`, calculadas durante el procesamiento. Las dos últimas son transformaciones de las variables de trabajadores; se detectó redundancia y se documentó un análisis complementario de sensibilidad, sin sustituir la configuración principal de seis entradas numéricas.
+
+**Desenlaces modelados:**
+
+| Columna | Significado en la fuente |
+| --- | --- |
 | `PRESUACCIDETRASUCE` | Presuntos accidentes de trabajo sucedidos |
 | `MUERTES_REPOR_AT` | Muertes reportadas por accidente de trabajo |
 | `NUEVAPENSIOINVA_R_AT` | Nuevas pensiones de invalidez por accidente de trabajo |
@@ -107,155 +94,53 @@ La herramienta predice las siguientes variables:
 | `INCAPERMAPARCIAR_AT` | Incapacidades permanentes parciales por accidente de trabajo |
 | `INCAPERMAPARCIAR_EL` | Incapacidades permanentes parciales por enfermedad laboral |
 
-## Salidas generadas
+Los modelos usan redes neuronales con representaciones *embedding* para variables categóricas y pérdida Poisson para predicción de conteos no negativos. Se aplican reglas de control de predicciones. El índice compuesto usa normalización por p99 y ponderaciones heurísticas; **no está validado como escala clínica o normativa de severidad**. Las categorías bajo, medio, alto y crítico son **clases percentilares relativas**. La puntuación por 1.000 trabajadores no debe confundirse con una tasa epidemiológica de accidentalidad.
 
-La herramienta genera automáticamente una carpeta denominada:
+## 5. Validación documentada y alcance de los resultados
 
-```text
-resultados_herramienta_sst_v7_dashboard/
-```
+Para la evaluación aleatoria del principal desenlace, la base analítica se distribuyó así:
 
-Dentro de esta carpeta se crean subcarpetas para organizar los productos:
+| Conjunto | Registros | Uso |
+| --- | ---: | --- |
+| Ajuste de la red | 105.800 | Aprendizaje de parámetros y transformaciones |
+| Validación interna | 26.450 | Selección de entrenamiento y parada temprana |
+| Prueba reservada | 33.063 | Evaluación posterior al ajuste |
 
-```text
-excel/
-graficas/
-dashboard/
-logs/
-```
+En la comparación equiparada para `PRESUACCIDETRASUCE` (cap 36), la red MLP obtuvo **MAE 0,150166**, **RMSE 1,865425** y **R² 0,423771**; Random Forest obtuvo **MAE 0,157352**, **RMSE 1,837627** y **R² 0,440817**. Por ello, **no se afirma superioridad global de la MLP**.
 
-### Archivos Excel
+Una evaluación cronológica separada, con febrero de 2026 reservado, mostró **subestimación agregada del 58,11 %** en la MLP (R² 0,358585). Los resultados no acreditan calibración temporal satisfactoria. La evaluación del índice compuesto mostró AUC de 0,9216 en prueba aleatoria para la ocurrencia de accidentes, inferior al AUC de 0,9263 de una alternativa que excluye componentes graves cuestionados. **Estas AUC no constituyen validación integral del índice como escala de severidad.**
 
-La subcarpeta `excel/` contiene reportes de calidad, métricas, predicciones, umbrales, rankings y resultados completos.
+Los diagnósticos de correlación, VIF y sensibilidad de entradas complementan la justificación de predictores, pero sus métricas sobre **validación interna** no deben presentarse como nueva prueba independiente de generalización. Se conserva la arquitectura y el conjunto de entradas del modelo principal documentado en la investigación.
 
-### Gráficas
+## 6. Resultados generados
 
-La subcarpeta `graficas/` contiene imágenes en formato PNG con resolución de 300 dpi, aptas para revisión e incorporación en el documento de tesis.
-
-### Dashboard
-
-La subcarpeta `dashboard/` contiene el tablero HTML automático de la herramienta.
-
-### Logs
-
-La subcarpeta `logs/` contiene el archivo `resumen_ejecucion_v7.txt`, utilizado para registrar la trazabilidad básica de la ejecución.
-
-## Alcance
-
-La herramienta permite estimar, clasificar y priorizar el riesgo laboral agregado a partir de datos históricos. Sus resultados deben interpretarse como apoyo analítico para la gestión preventiva en SST.
-
-## Limitaciones
-
-- No predice accidentes individuales.
-- No identifica causas inmediatas de accidentes.
-- No sustituye el criterio técnico de profesionales en SST.
-- No determina responsabilidades legales.
-- Su desempeño depende de la calidad, cobertura y estructura de la base de datos utilizada.
-
-## Autoría y uso
-
-Herramienta desarrollada con fines académicos en el marco de una tesis de maestría en Ingeniería Industrial.
-
-## 2. Base documentada en la ejecución de la tesis
-
-El conjunto reconstruido asociado a la ejecución y a los análisis de SST PredictIA V7 contiene **165.313 registros** distribuidos así:
-
-| Periodo disponible | Registros conservados |
-| --- | ---: |
-| Septiembre de 2025 | 44.310 |
-| Noviembre de 2025 | 60.684 |
-| Febrero de 2026 | 60.319 |
-| **Total** | **165.313** |
-
-Estos son **tres meses específicos y discontinuos**: no representan todos los meses comprendidos entre septiembre de 2025 y febrero de 2026. El conjunto contiene **14 columnas originales** y registra 34 categorías en `DPTO`, 1.052 municipios en `MPIO` y 991 códigos de actividad económica en `ACTIVEC`.
-
-La reconstrucción se obtuvo de **209.623 filas originales**: 88.620 de septiembre, 60.684 de noviembre y 60.319 de febrero. En septiembre se identificaron **44.310 pares duplicados** por combinación territorial, sectorial y temporal; se conservó de cada par la fila con trabajadores positivos, después de comprobar la coincidencia de sus seis desenlaces. En febrero se interpretaron separadores de miles presentes en campos de trabajadores. No se corrigieron arbitrariamente los valores de las seis variables objetivo.
-
-> **Estado metodológico:** la reconstrucción generó originalmente el archivo `Base_Positiva_2025_2026_RECONSTRUIDA_PRELIMINAR_NO_ENTRENAR.csv` y un informe que lo identifica como **preliminar, no apto para entrenamiento definitivo sin verificación de los desenlaces**. La ejecución posteriormente analizada en la tesis utilizó una base de 165.313 registros, pero **la validación semántica de determinados eventos graves continúa pendiente**. Este README documenta la situación; no reemplaza la comprobación de la versión exacta del CSV utilizada en cada corrida.
-
-## 3. Esquema de columnas de entrada
-
-| Columna | Significado |
-| --- | --- |
-| `DPTO` | Departamento o categoría territorial equivalente. |
-| `MPIO` | Municipio registrado. |
-| `CODIGO_DE_LA_ARL` | Código de la administradora de riesgos laborales indicado en la fuente. |
-| `AÑO_DE_INFORME` | Año del registro. |
-| `MES_DE_INFORME` | Mes del registro. |
-| `ACTIVEC` | Código de actividad económica; requiere consultar el diccionario de la fuente para asignarle una descripción. |
-| `RELA_DEP` | Trabajadores dependientes reportados. |
-| `RELA_INDEP` | Trabajadores independientes reportados. |
-| `PRESUACCIDETRASUCE` | Presuntos accidentes de trabajo sucedidos. |
-| `MUERTES_REPOR_AT` | Muertes reportadas por accidente de trabajo, según el campo de origen. |
-| `NUEVAPENSIOINVA_R_AT` | Nuevas pensiones de invalidez por accidente de trabajo. |
-| `NUEVAPENSIOINVA_R_EL` | Nuevas pensiones de invalidez por enfermedad laboral. |
-| `INCAPERMAPARCIAR_AT` | Incapacidades permanentes parciales por accidente de trabajo. |
-| `INCAPERMAPARCIAR_EL` | Incapacidades permanentes parciales por enfermedad laboral. |
-
-En el procesamiento de V7 se generan, entre otras, las columnas derivadas `TRABAJADORES`, `LOG_TRABAJADORES` y `PERIODO`. **No deben confundirse con columnas originales del CSV.** La versión procesada de `TRABAJADORES` aplica un mínimo de una unidad para evitar denominadores iguales a cero; ese ajuste **no acredita la existencia de un trabajador real** cuando la fuente original reporta cero.
-
-## 4. Hallazgos de calidad pendientes de aclaración
-
-- **Registros sin trabajadores:** 36.584 observaciones tienen `RELA_DEP + RELA_INDEP = 0` en la base reconstruida; cinco de ellas presentan al menos un evento positivo.
-- **Coincidencia de desenlaces:** en noviembre de 2025 y febrero de 2026 coinciden fila por fila los campos `PRESUACCIDETRASUCE`, `MUERTES_REPOR_AT` y `NUEVAPENSIOINVA_R_AT`. Son campos conceptualmente diferentes; su igualdad necesita verificación administrativa y **no autoriza interpretar automáticamente sus valores como muertes o invalideces confirmadas**.
-- **Cobertura temporal limitada:** no hay una serie mensual completa para analizar estacionalidad o estabilidad predictiva sostenida.
-- **Unidad agregada:** las filas no permiten identificar accidentes individuales, empresas únicas ni la cantidad de trabajadores distintos a lo largo de varios meses.
-
-Estas alertas afectan particularmente la interpretación de los **modelos de desenlaces graves**, el **índice compuesto** y los **rankings**. No deben eliminarse del informe ni «corregirse» los eventos sin respaldo documental de la fuente.
-
-## 5. Cómo debe utilizarse esta carpeta
-
-1. Conservar aquí **solo un CSV operativo** de entrada y este `README.md`.
-2. No guardar en esta ubicación archivos como `01_metricas_particiones.csv`, `01_resumen_sensibilidad.csv`, `03_niveles_escenarios.csv` ni exportaciones de auditorías. Ubicarlos en carpetas de documentación/validación, separadas de la base de entrada.
-3. Antes de ejecutar V7, revisar el mensaje de consola **`Base de datos utilizada:`** y confirmar la ruta exacta del CSV.
-4. Comprobar que el archivo contiene las columnas requeridas y la cantidad de registros prevista para la corrida que se desea reproducir. No mezclar archivos originales, reconstruidos y corregidos bajo un mismo nombre sin control de versiones.
-5. Conservar una copia de seguridad inalterada de los datos, del script de reconstrucción y de los resultados utilizados en la tesis. Una nueva ejecución puede regenerar archivos dentro de `resultados_herramienta_sst_v7_dashboard/`.
-
-**Detección automática:** la función `detectar_archivo_csv()` busca primero los nombres de archivo previstos por el código. Si no encuentra uno de ellos, intenta identificar un único CSV que incluya `positiva`, `2025` y `2026` en el nombre; si existe un solo CSV en la carpeta, también puede seleccionarlo. La selección falla cuando hay candidatos ambiguos. Por ello, el nombre que aparece en la consola es la comprobación decisiva y **no conviene confiar únicamente en la denominación de la carpeta**.
-
-## 6. Procedencia, reconstrucción y trazabilidad
-
-Los datos proceden de archivos históricos atribuidos a **Positiva Compañía de Seguros S. A.**, obtenidos de la fuente pública de estadísticas de riesgos laborales utilizada en la investigación. Su reconstrucción documental se realizó sin modificar los archivos originales; las operaciones principales fueron homologación de columnas, normalización de formatos numéricos y eliminación trazada de duplicaciones de septiembre.
-
-Para reproducir o auditar el procedimiento deben conservarse, en la documentación del proyecto o en un respaldo local controlado:
-
-- Los **tres archivos CSV originales**, sin modificaciones.
-- El script **`reconstruccion_controlada_v7.py`**.
-- El archivo de trazabilidad **`Trazabilidad_pares_septiembre_2025.csv`** y el informe **`Informe_reconstruccion_preliminar_V7.txt`**.
-- Los scripts de auditoría, validación temporal y por grupos y análisis de sensibilidad, junto con los metadatos de sus ejecuciones.
-- La versión exacta del archivo operativo y de `Herramienta_IA_Riesgo_Laboral_V7_actualizada.py` utilizada para producir los resultados de la tesis.
-
-**Control de integridad de referencia.** El archivo de reconstrucción preliminar verificado en el entorno de análisis, `Base_Positiva_2025_2026_RECONSTRUIDA_PRELIMINAR_NO_ENTRENAR.csv`, tiene la siguiente huella SHA-256:
+La ejecución principal escribe automáticamente en:
 
 ```text
-66e2ce3410fc1e1a1a5649648bfbe45ab85e3ab377a9578dbe77a8e86ba979c4
+resultados_herramienta_sst_v7_dashboard_FINAL/
+├── excel/       # Calidad de datos, particiones, métricas, predicciones, índices, rankings
+├── graficas/    # Visualizaciones PNG
+├── dashboard/   # Tablero HTML
+└── logs/        # Resumen de ejecución y mensajes de trazabilidad
 ```
 
-Esta huella **solo identifica exactamente ese archivo reconstruido**. Si el CSV local operativo tiene otro nombre, otra codificación o cambios de contenido, su hash puede ser distinto. Para saber si es el mismo archivo byte a byte, en Windows PowerShell puede ejecutarse:
+Los resultados son específicos de la ejecución y pueden sobrescribirse al volver a ejecutar la herramienta. Se recomienda conservar una copia inalterable de los productos usados para informar los resultados científicos. Esta carpeta está excluida del control de versiones mediante `.gitignore`.
 
-```powershell
-Get-FileHash -Algorithm SHA256 ".\nombre_real_del_archivo.csv"
-```
+## 7. Limitaciones y uso responsable
 
-Si la huella no coincide, documentar por separado la versión ejecutada; **no afirmar que ambas bases son idénticas únicamente porque tienen 165.313 filas**.
+- En dos cortes de la fuente coinciden fila a fila campos distintos relacionados con presuntos accidentes, muertes e invalidez; **no existe validación administrativa de estos campos graves** para tratarlos como desenlaces independientes confirmados.
+- Se identificaron **36.584 registros con trabajadores originalmente iguales a cero**, incluidos cinco con eventos. La regla computacional que utiliza un mínimo de una unidad no certifica la exposición real.
+- Tres meses discontinuos impiden demostrar estacionalidad o estabilidad temporal sostenida.
+- La unidad territorial-sectorial no permite atribuir resultados a empresas o trabajadores particulares.
+- Ni el índice compuesto, ni los rankings, ni el tablero demuestran que una intervención reduzca accidentes o costos. Se requiere evaluación técnica y validación externa antes de aplicar decisiones preventivas.
 
-## 7. Publicación en GitHub
+La herramienta es un **prototipo de apoyo al análisis**, no un instrumento de diagnóstico individual ni una sustitución de evaluaciones exigidas en el SG-SST.
 
-Se recomienda **versionar este README**, el código de la herramienta y los scripts de reconstrucción y validación, pero **no publicar automáticamente el CSV completo**. Antes de distribuir bases o registros detallados, verificar la licencia y condiciones de redistribución de la fuente, la posible presencia de información identificable y la pertinencia académica de su publicación.
+## 8. Documentación y trazabilidad
 
-En el `.gitignore` de la raíz del repositorio puede utilizarse esta regla, siempre que la carpeta conserve el nombre indicado:
+- [Guía detallada de la base y control de integridad](archivos_proyecto/base_limpia_postunificacion/README.md)
+- [Guía breve de acceso a datos](docs/README_datos.md)
+- [Registro de cambios documentales](CHANGELOG.md)
+- Scripts adicionales de evaluación: consultar `scripts/validacion/` según los archivos efectivamente presentes en la copia del repositorio.
 
-```gitignore
-/archivos_proyecto/base_limpia_postunificacion/*
-!/archivos_proyecto/base_limpia_postunificacion/README.md
-```
-
-Esta regla no elimina archivos del computador ni retira de Git archivos que ya hubieran sido versionados previamente. Si el CSV ya está siendo seguido por Git, debe retirarse **solo del índice** después de confirmar que se dispone de un respaldo y de revisar el historial de publicación.
-
-## 8. Interpretación y uso responsable
-
-Los archivos de esta carpeta se utilizan para investigar **estimaciones y prioridades de riesgo laboral agregado**. Las predicciones no deben tratarse como diagnósticos individuales, demostraciones de causalidad, mediciones normativas del nivel de peligro o decisiones autónomas de intervención. El índice compuesto utiliza ponderaciones definidas en la investigación; la puntuación relativa por 1.000 trabajadores no es una tasa epidemiológica validada.
-
-**Estado de la investigación:** ejecución y análisis de la Herramienta V7 documentados con 165.313 registros; pendientes de validación sustantiva determinadas variables de severidad y la trazabilidad exacta entre el archivo reconstruido preliminar y el CSV operativo conservado por el autor.
-
-Para la instalación, ejecución y descripción general del modelo, consultar el `README.md` de la raíz del proyecto.
+Para reproducir exactamente una cifra es indispensable conservar **datos originales y depurados, huellas SHA-256, versiones de código, parámetros, semilla, registros de ejecución y versión del entorno**; el README no sustituye esos comprobantes.
